@@ -1,0 +1,59 @@
+name: Acquire raw sources
+
+# Captures raw source material (unaltered) and attaches it to a release.
+# Runs on demand, and when this workflow or the archiver changes.
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: "Comma-separated groups (ppr,site,cso,wayback,law)"
+        default: "ppr,site,cso,wayback,law"
+  push:
+    branches: [claude/busy-goodall-sbrp7a]
+    paths: [".github/workflows/acquire.yml", "scripts/acquire_sources.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+    steps:
+      - id: t
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="research-sources-${{ github.run_id }}"
+          gh release create "$tag" --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --prerelease --title "Raw source capture ${{ github.run_id }}" \
+            --notes "Unaltered raw source material captured by scripts/acquire_sources.py (run ${{ github.run_id }}). sources-<group>.json lists url, time, status, headers and sha256 for every file."
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  capture:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [ppr, site, cso, wayback, law]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography==44.0.0 certifi==2024.12.14
+      - name: Capture
+        run: python scripts/acquire_sources.py --out out --groups ${{ matrix.group }}
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          g=${{ matrix.group }}
+          cp out/sources.json "sources-$g.json"
+          tar -C out -cf "raw-$g.tar" .
+          ls -la out "raw-$g.tar"
+          gh release upload "${{ needs.release.outputs.tag }}" "sources-$g.json" "raw-$g.tar" \
+            --repo "${{ github.repository }}" --clobber

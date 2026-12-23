@@ -1,10 +1,10 @@
 {
   "source": "Property Price Register",
   "source_url": "https://www.propertypriceregister.ie/website/npsra/ppr/npsra-ppr.nsf/Downloads/PPR-ALL.zip/$FILE/PPR-ALL.zip",
-  "zip_md5": "b9df3bb645a8a0975c4c7ecbdec99bca",
+  "zip_md5": "46418c178b7528715f8f061dad76ca4e",
   "zip_member": "PPR-ALL.csv",
-  "generated_at_utc": "2026-12-16T06:29:13.890841Z",
-  "total_records": 822459,
+  "generated_at_utc": "2026-12-23T06:29:41.688498Z",
+  "total_records": 824399,
   "by_year": {
     "2010": 21007,
     "2011": 18446,
@@ -17,12 +17,12 @@
     "2018": 57467,
     "2019": 59070,
     "2020": 49561,
-    "2021": 59610,
-    "2022": 62770,
-    "2023": 63392,
-    "2024": 61576,
-    "2025": 62112,
-    "2026": 54035
+    "2021": 59611,
+    "2022": 62771,
+    "2023": 63394,
+    "2024": 61577,
+    "2025": 62115,
+    "2026": 55967
   },
   "endpoint_token_used": true,
   "snapshot_id": "4ec4619ec1f2b28f6ed6174e8e752599"
